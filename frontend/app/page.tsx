@@ -16,10 +16,18 @@ export default function Home() {
   const [loading, setLoading] = useState(false)
   const [isModalOpen, setIsModalOpen] = useState(false)
 
+  // High-fidelity NLP statistical analytical state
+  const [confidence, setConfidence] = useState<number | null>(null)
+  const [spamProbability, setSpamProbability] = useState<number | null>(null)
+  const [keywords, setKeywords] = useState<string[]>([])
+
   const detectSpam = async () => {
     if (!message.trim()) return
 
     setLoading(true)
+
+    // Deliberate 500ms delay to make the premium spinner micro-animation satisfying to watch
+    await new Promise((resolve) => setTimeout(resolve, 500))
 
     try {
       const response = await fetch(`${API_URL}/predict`, {
@@ -32,14 +40,23 @@ export default function Home() {
 
       if (!response.ok) {
         setResult('Server Error')
+        setConfidence(null)
+        setSpamProbability(null)
+        setKeywords([])
         return
       }
 
       const data = await response.json()
       setResult(data.prediction || 'Unknown')
+      setConfidence(data.confidence ?? null)
+      setSpamProbability(data.spam_probability ?? null)
+      setKeywords(data.keywords ?? [])
     } catch (error) {
       console.error('Prediction request failed:', error)
       setResult('Connection Error')
+      setConfidence(null)
+      setSpamProbability(null)
+      setKeywords([])
     } finally {
       setLoading(false)
       setIsModalOpen(true)
@@ -78,6 +95,9 @@ export default function Home() {
         onClose={() => setIsModalOpen(false)}
         result={result}
         message={message}
+        confidence={confidence}
+        spamProbability={spamProbability}
+        keywords={keywords}
       />
     </main>
   )

@@ -27,13 +27,6 @@ export function SuggestionsList({ onSelect }: SuggestionsListProps) {
                   {item.label}
                 </span>
               </div>
-              <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                item.type === 'Spam'
-                  ? 'bg-red-950/40 text-red-400 border border-red-900/30'
-                  : 'bg-emerald-950/40 text-emerald-400 border border-emerald-900/30'
-              }`}>
-                {item.type}
-              </span>
             </div>
             <p className="text-[11px] text-zinc-500 line-clamp-2 leading-relaxed group-hover:text-zinc-400 transition">
               "{item.text}"

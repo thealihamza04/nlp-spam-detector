@@ -13,6 +13,15 @@
 # testing
 /coverage
 
+# python virtual environment
+/venv 
+
+# python cache
+/api/__pycache__/
+/api/*.pyc
+/api/*.pyo
+/api/*.pyd
+
 # next.js
 /.next/
 /out/

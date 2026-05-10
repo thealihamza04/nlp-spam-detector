@@ -1,34 +1,12 @@
 # NLP Spam Detector
 
-Production-style NLP spam detection system built with TF-IDF, Naive Bayes, FastAPI, and Next.js.
+Production-style NLP spam detection system built with TF-IDF, Naive Bayes, Next.js, and Vercel Serverless Functions.
 
 ---
 
-## Overview
+# Demo Preview
 
-This project is a complete end-to-end spam message detection application that classifies SMS/text messages as:
-
-- Spam
-- Not Spam
-
-The application uses:
-
-- TF-IDF Vectorization for text preprocessing
-- Multinomial Naive Bayes for machine learning classification
-- FastAPI for backend API development
-- Next.js for frontend UI
-
-The goal of this project was to understand and implement the complete ML workflow including:
-
-- Dataset preprocessing
-- Label encoding
-- Train-test splitting
-- Text vectorization
-- Model training
-- Model serialization
-- Backend integration
-- Frontend integration
-- Real-time predictions
+![Demo](./demo.gif)
 
 ---
 
@@ -38,33 +16,23 @@ The goal of this project was to understand and implement the complete ML workflo
 
 ---
 
-# Demo
+# Overview
 
-![Demo](./demo.gif)
+NLP Spam Detector is a complete end-to-end machine learning application that classifies SMS/text messages as:
 
----
+- Spam
+- Not Spam
 
-# Tech Stack
+The project uses:
 
-## Machine Learning
+- TF-IDF Vectorization for NLP preprocessing
+- Multinomial Naive Bayes for classification
+- Next.js for frontend and server-side inference
+- Vercel Serverless Functions for deployment
 
-- Scikit-learn
-- TF-IDF Vectorizer
-- Multinomial Naive Bayes
-- Joblib
+Unlike traditional architectures that require separate backend hosting, this project performs machine learning inference directly inside a Next.js API route deployed on Vercel.
 
-## Backend
-
-- FastAPI
-- Uvicorn
-- Python
-
-## Frontend
-
-- Next.js
-- React
-- TypeScript
-- Tailwind CSS
+This creates a lightweight, production-style AI application architecture without requiring a dedicated backend server.
 
 ---
 
@@ -73,12 +41,54 @@ The goal of this project was to understand and implement the complete ML workflo
 - Real-time spam detection
 - NLP text preprocessing
 - TF-IDF vectorization
-- Machine learning classification
-- FastAPI REST API
-- Modern Next.js frontend
-- Responsive UI
-- CORS handling
-- Model serialization using `.pkl`
+- Naive Bayes classification
+- Next.js frontend UI
+- Serverless ML inference
+- Vercel deployment
+- Confidence score support
+- Lightweight architecture
+- Modern responsive UI
+
+---
+
+# Tech Stack
+
+## Frontend
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+
+## Machine Learning
+
+- Scikit-learn
+- TF-IDF Vectorizer
+- Multinomial Naive Bayes
+- Joblib
+
+## Deployment
+
+- Vercel
+- Vercel Serverless Functions
+
+---
+
+# Updated Architecture
+
+```text
+User / Browser
+       ↓
+Next.js Frontend
+       ↓
+/api/predict
+       ↓
+TF-IDF Vectorizer
+       ↓
+Naive Bayes Model
+       ↓
+Prediction Response
+```
 
 ---
 
@@ -87,16 +97,14 @@ The goal of this project was to understand and implement the complete ML workflo
 ```text
 nlp-spam-detector/
 │
-├── backend/
-│   ├── venv/
-│   ├── app.py
-│   ├── spam_model.pkl
-│   ├── vectorizer.pkl
-│   └── requirements.txt
-│
 ├── frontend/
 │   ├── src/
-│   ├── public/
+│   │   ├── app/
+│   │   └── api/
+│   │       └── predict/
+│   │
+│   ├── spam_model.pkl
+│   ├── vectorizer.pkl
 │   ├── package.json
 │   └── next.config.ts
 │
@@ -105,7 +113,8 @@ nlp-spam-detector/
 │
 ├── architecture.png
 ├── demo.gif
-└── README.md
+├── README.md
+└── LICENSE
 ```
 
 ---
@@ -114,11 +123,11 @@ nlp-spam-detector/
 
 ## 1. Dataset Importing
 
-The SMS spam dataset was imported directly into Google Colab using pandas.
+The SMS spam dataset was imported into Google Colab using pandas.
 
 ## 2. Label Encoding
 
-Text labels were converted into numeric values:
+Text labels were converted into numerical values:
 
 ```python
 ham = 0
@@ -134,7 +143,7 @@ The dataset was divided into:
 
 ## 4. TF-IDF Vectorization
 
-Text messages were converted into numerical vectors using:
+Messages were converted into numerical vectors using:
 
 - Term Frequency
 - Inverse Document Frequency
@@ -162,99 +171,31 @@ joblib.dump(vectorizer, 'vectorizer.pkl')
 
 ---
 
-# Backend Setup
+# Serverless ML Inference
 
-## Navigate to Backend
+The application performs inference directly inside a Next.js API route.
 
-```bash
-cd backend
-```
+Prediction flow:
 
-## Create Virtual Environment
+1. User enters message
+2. Frontend sends request to `/api/predict`
+3. Serverless function loads model and vectorizer
+4. Message is vectorized using TF-IDF
+5. Naive Bayes model predicts spam probability
+6. Prediction response is returned to frontend
 
-```bash
-python3 -m venv venv
-```
+This architecture removes the need for:
 
-## Activate Virtual Environment
-
-```bash
-source venv/bin/activate
-```
-
-## Install Dependencies
-
-```bash
-pip install fastapi uvicorn scikit-learn joblib
-```
-
-## Configure Environment Variables
-
-Create your local `.env` file from the template:
-
-```bash
-cp .env.example .env
-```
-
-## Run Backend
-
-```bash
-uvicorn app:app --reload
-```
-
-Backend will run on:
-
-```text
-http://127.0.0.1:8000
-```
-
-Swagger docs:
-
-```text
-http://127.0.0.1:8000/docs
-```
-
----
-
-# Frontend Setup
-
-## Navigate to Frontend
-
-```bash
-cd frontend
-```
-
-## Install Dependencies
-
-```bash
-npm install
-```
-
-## Configure Environment Variables
-
-Create your local `.env` file from the template:
-
-```bash
-cp .env.example .env
-```
-
-## Run Frontend
-
-```bash
-npm run dev
-```
-
-Frontend will run on:
-
-```text
-http://localhost:3000
-```
+- separate backend hosting
+- CORS handling
+- external API deployment
+- dedicated Python servers
 
 ---
 
 # API Endpoint
 
-## POST `/predict`
+## POST `/api/predict`
 
 ### Request
 
@@ -268,33 +209,75 @@ http://localhost:3000
 
 ```json
 {
-  "prediction": "Spam"
+  "prediction": "Spam",
+  "confidence": "97%"
 }
 ```
 
 ---
 
-# CORS Configuration
+# Local Development
 
-Since the frontend and backend run on different ports:
+## Clone Repository
 
-- Frontend → `localhost:3000`
-- Backend → `localhost:8000`
+```bash
+git clone https://github.com/thealihamza04/nlp-spam-detector.git
+```
 
-CORS middleware was added in FastAPI to allow cross-origin requests.
+## Navigate to Frontend
+
+```bash
+cd frontend
+```
+
+## Install Dependencies
+
+```bash
+npm install
+```
+
+## Run Development Server
+
+```bash
+npm run dev
+```
+
+Application runs on:
+
+```text
+http://localhost:3000
+```
+
+---
+
+# Deployment
+
+The entire application is deployed directly on:
+
+- Vercel
+
+No separate backend service is required.
+
+The ML inference logic runs using:
+
+- Vercel Serverless Functions
+
+This creates a lightweight and scalable production architecture.
 
 ---
 
 # Challenges Faced
 
-During development, several issues were encountered and resolved:
+During development, several real-world engineering issues were encountered and solved:
 
 - Virtual environment setup on Ubuntu
+- Git submodule issue inside frontend folder
 - VS Code interpreter configuration
-- FastAPI package detection issues
-- CORS preflight request errors
 - Model serialization and loading
 - Frontend-backend integration
+- CORS handling
+- Deployment architecture optimization
+- Migrating FastAPI inference into Next.js serverless functions
 
 ---
 
@@ -302,30 +285,15 @@ During development, several issues were encountered and resolved:
 
 Possible future upgrades:
 
-- Confidence score prediction
+- Better confidence visualization
+- Spam probability meter
+- Suspicious keyword highlighting
+- Transformer-based NLP models
 - User authentication
 - Message history
-- Transformer-based NLP models
-- Docker containerization
-- Deployment automation
 - Database integration
+- Docker containerization
 - Multi-language spam detection
-
----
-
-# Deployment Plan
-
-## Frontend
-
-Deploy on:
-
-- Vercel
-
-## Backend
-
-Deploy on:
-
-- Render
 
 ---
 
@@ -336,13 +304,13 @@ This project helped strengthen understanding of:
 - Natural Language Processing (NLP)
 - TF-IDF Vectorization
 - Naive Bayes Classification
-- FastAPI backend development
-- Next.js frontend development
-- API communication
-- CORS handling
+- Serverless inference architecture
+- Next.js API routes
+- Vercel deployment workflow
 - Model serialization
 - Linux development workflow
 - Full-stack AI application architecture
+- Git submodule debugging
 
 ---
 
@@ -350,7 +318,9 @@ This project helped strengthen understanding of:
 
 Ali Hamza
 
-GitHub: https://github.com/thealihamza04
+GitHub:
+
+https://github.com/thealihamza04
 
 ---
 

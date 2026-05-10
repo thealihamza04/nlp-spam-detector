@@ -218,35 +218,108 @@ This architecture removes the need for:
 
 # Local Development
 
-## Clone Repository
+## 1. Clone Repository
 
 ```bash
 git clone https://github.com/thealihamza04/nlp-spam-detector.git
 ```
 
-## Navigate to Frontend
+---
+
+## 2. Navigate to Frontend
 
 ```bash
-cd frontend
+cd nlp-spam-detector/frontend
 ```
 
-## Install Dependencies
+---
+
+## 3. Create Python Virtual Environment
+
+```bash
+python3 -m venv venv
+```
+
+---
+
+## 4. Activate Virtual Environment
+
+### Linux / Ubuntu / macOS
+
+```bash
+source venv/bin/activate
+```
+
+### Windows
+
+```bash
+venv\Scripts\activate
+```
+
+---
+
+## 5. Install Python Dependencies
+
+```bash
+pip install -r api/requirements.txt
+```
+
+---
+
+## 6. Install Node.js Dependencies
 
 ```bash
 npm install
 ```
 
-## Run Development Server
+---
+
+## 7. Run Development Server
 
 ```bash
 npm run dev
 ```
 
-Application runs on:
+---
+
+## Application URLs
+
+### Frontend
 
 ```text
 http://localhost:3000
 ```
+
+### Python API
+
+```text
+http://127.0.0.1:8000/api/predict
+```
+
+---
+
+## Important Notes
+
+- The project uses a hybrid architecture:
+  - Next.js frontend
+  - Python serverless-style ML inference
+
+- `npm run dev` starts:
+  - Next.js frontend
+  - Python inference server
+
+- Ensure the virtual environment is activated before running the project.
+
+- The Python API depends on:
+  - scikit-learn
+  - numpy
+  - joblib
+  - uvicorn
+
+- If prediction requests fail locally, ensure:
+  - the virtual environment is activated
+  - Python dependencies are installed correctly
+  - `uvicorn` exists inside the virtual environment
 
 ---
 

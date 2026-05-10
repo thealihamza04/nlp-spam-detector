@@ -1,0 +1,58 @@
+# Python caching
+__pycache__/
+*.pyc
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Environments
+venv/
+.venv/
+env/
+.env/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment variables (sensitive keys)
+.env
+.env.*
+!.env.example
+
+# IDEs and editors
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Operating System files
+.DS_Store
+Thumbs.db
+db.sqlite3
+
+# Large Binary files (Model checkpoints if downloaded on the fly)
+# Since spam_model.pkl and vectorizer.pkl are lightweight (<300KB) and required for startup,
+# we do not ignore them here, but we ignore general pickle models and logs.
+*.log
+*.checkpoint
+.pytest_cache/
+.coverage
+htmlcov/

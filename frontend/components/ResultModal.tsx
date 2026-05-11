@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import { Icons } from '@/components/Icons'
 
 interface ResultModalProps {
@@ -21,6 +21,46 @@ export function ResultModal({
   keywords
 }: ResultModalProps) {
   const isSpam = result === 'Spam'
+
+  // High-fidelity counting-up number micro-animation state
+  const [animatedConfidence, setAnimatedConfidence] = useState(0)
+
+  useEffect(() => {
+    if (isOpen && confidence !== null) {
+      let startTime: number | null = null
+      const duration = 1000 // 1000ms matches progress bar transition perfectly
+      const startValue = 0
+      const endValue = confidence
+
+      let animationFrameId: number
+
+      const animate = (timestamp: number) => {
+        if (!startTime) startTime = timestamp
+        const elapsed = timestamp - startTime
+        const progress = Math.min(elapsed / duration, 1)
+
+        // Ease out cubic timing matching standard Tailwind ease-out bezier curves
+        const easeProgress = 1 - Math.pow(1 - progress, 3)
+
+        const currentValue = startValue + easeProgress * (endValue - startValue)
+        setAnimatedConfidence(currentValue)
+
+        if (progress < 1) {
+          animationFrameId = requestAnimationFrame(animate)
+        } else {
+          setAnimatedConfidence(endValue)
+        }
+      }
+
+      animationFrameId = requestAnimationFrame(animate)
+
+      return () => {
+        cancelAnimationFrame(animationFrameId)
+      }
+    } else {
+      setAnimatedConfidence(0)
+    }
+  }, [isOpen, confidence])
   const isSafe = result === 'Not Spam'
   const isConnectionError = result === 'Connection Error'
   const isServerError = result === 'Server Error'
@@ -101,7 +141,7 @@ export function ResultModal({
             Analyzed Text:
           </span>
           <p className="text-xs text-zinc-300 italic line-clamp-2 leading-relaxed">
-            "{message}"
+            &ldquo;{message}&rdquo;
           </p>
         </div>
 
@@ -109,42 +149,46 @@ export function ResultModal({
         {!isError && confidence !== null && spamProbability !== null && (
           <div className="flex flex-col gap-4 bg-zinc-900/40 border border-zinc-800/80 p-4 rounded-xl">
 
-            {/* Stat Row 1: Confidence & Probability Metrics */}
-            <div className="grid grid-cols-2 gap-4">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">
-                  Confidence Score
-                </span>
-                <span className={`text-xl font-extrabold ${isSpam ? 'text-red-400' : 'text-emerald-400'}`}>
-                  {confidence}%
-                </span>
-              </div>
-              <div className="flex flex-col gap-0.5 text-right">
-                <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">
-                  Spam Probability
-                </span>
-                <span className="text-xl font-extrabold text-zinc-200">
-                  {spamProbability}%
-                </span>
-              </div>
-            </div>
 
-            {/* Stat Row 2: Visual Progress Bar Meter */}
+            {/* Stat Row 2: Terminal-Style Confidence Progress Bar */}
             <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between text-[9px] text-zinc-500 font-bold uppercase tracking-wider">
-                <span>0% (Clean)</span>
-                <span>Spam Meter</span>
-                <span>100% (Spam)</span>
-              </div>
+              <span className="text-[10px] text-zinc-500 font-bold uppercase tracking-wider">
+                Classification Certainty Meter
+              </span>
 
-              <div className="h-2 w-full bg-zinc-950 border border-zinc-850 rounded-full overflow-hidden relative">
-                <div
-                  className={`h-full rounded-full transition-all duration-700 ease-out ${isSpam
-                    ? 'bg-gradient-to-r from-red-600 to-red-400 shadow-md shadow-red-500/20'
-                    : 'bg-gradient-to-r from-emerald-600 to-emerald-400 shadow-md shadow-emerald-500/20'
+              <div className="flex items-center gap-3 w-full font-mono">
+                {/* Terminal Bar Container */}
+                <div 
+                  className="h-6 flex-1 bg-zinc-950 border border-zinc-800 rounded-sm relative overflow-hidden"
+                  style={{
+                    backgroundImage: 'repeating-linear-gradient(0deg, #18181b 0px, #18181b 1px, transparent 1px, transparent 3px)'
+                  }}
+                >
+                  {/* Empty dashed lines texture representing the unfilled path */}
+                  <div 
+                    className="absolute inset-0 opacity-40" 
+                    style={{
+                      backgroundImage: 'repeating-linear-gradient(0deg, #52525b 0px, #52525b 1px, transparent 1px, transparent 3px)'
+                    }}
+                  />
+                  
+                  {/* Solid Filled Progress Bar */}
+                  <div
+                    className={`h-full transition-all duration-[1000ms] ease-out relative z-10 ${
+                      isSpam
+                        ? 'bg-gradient-to-r from-red-600 to-red-400'
+                        : 'bg-gradient-to-r from-emerald-600 to-emerald-400'
                     }`}
-                  style={{ width: `${spamProbability}%` }}
-                />
+                    style={{ 
+                      width: isOpen ? `${confidence}%` : '0%',
+                    }}
+                  />
+                </div>
+
+                {/* Percentage Display (Monospace to prevent horizontal font-width layout jitter during count-up) */}
+                <span className={`text-sm font-bold w-14 text-right font-mono ${isSpam ? 'text-red-400' : 'text-emerald-400'}`}>
+                  {animatedConfidence.toFixed(2)}%
+                </span>
               </div>
             </div>
 

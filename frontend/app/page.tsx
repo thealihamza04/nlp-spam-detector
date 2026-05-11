@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { API_URL } from '@/constants'
 import { Header } from '@/components/Header'
+import { Footer } from '@/components/Footer'
 import { MessageInput } from '@/components/MessageInput'
 import { SuggestionsList } from '@/components/SuggestionsList'
 import { ResultModal } from '@/components/ResultModal'
@@ -64,18 +65,13 @@ export default function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-b from-zinc-950 via-neutral-900 to-zinc-950 text-white flex flex-col items-center justify-center p-6 relative overflow-hidden ">
-      {/* Decorative background gradients */}
-      <div
-        className=" absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-indigo-500/10 rounded-full blur-[120px] pointer-events-none"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute bottom-1/4 left-1/3 w-[300px] h-[300px] bg-emerald-500/5 rounded-full blur-[100px] pointer-events-none"
-        aria-hidden="true"
-      />
+    <main className="min-h-screen bg-gradient-to-b from-zinc-950 via-neutral-900 to-zinc-950 text-white flex flex-col items-center justify-between relative overflow-x-hidden">
+      {/* Premium Neon Flow Background with custom CSS-embedded noise filter */}
+      <div className="gradient-container">
+        <div className="layer-0" />
+      </div>
 
-      <div className="py-20 pb-0  w-full max-w-2xl flex flex-col gap-8 relative z-10">
+      <div className="flex-1 w-full max-w-2xl flex flex-col justify-center gap-8 py-20 px-6 relative z-10">
         <Header />
 
         <MessageInput
@@ -89,6 +85,8 @@ export default function Home() {
           onSelect={setMessage}
         />
       </div>
+
+      <Footer />
 
       <ResultModal
         isOpen={isModalOpen}
